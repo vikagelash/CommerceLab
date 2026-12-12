@@ -1,83 +1,65 @@
-მომხმარებლების მართვის ლოგიკა
-ამ პროექტში მომხმარებლის მართვა და თითოეული ნაბიჯი სესიის მეშვეობით კონტროლდება. ანუ, როცა მომხმარებელი რეგისტრირდება, მის ID-ს ვამატებთ სესიაში და შემდეგ ამის მიხედვით ვარკვევთ, ვინ არის "შესული" მომხმარებელი.
+Overview
 
- RegisterUserView - რეგისტრაცია
-რეგისტრაციის გვერდი აჩვენებს ფორმას ახალი მომხმარებლისთვის.
+My Store is a Django-based web application that provides user and product management functionality. It allows users to register, manage their profiles, and browse products, while administrators have additional permissions to manage the product catalog.
 
-GET მოთხოვნა უბრალოდ აჩვენებს ცარიელ ფორმას.
+Technologies Used
 
-POST მოთხოვნა ამუშავებს მომხმარებლის მიერ შევსებულ მონაცემებს.
-თუ ყველაფერი სწორად არის შევსებული:
+Python
 
-ინფორმაცია ინახება ბაზაში.
+Django
 
-მომხმარებელი არ იქნება ადმინისტრატორი (is_staff = False).
+Django REST Framework
 
-მისი ID ვაინახავთ სესიაში (request.session['user_id']), ანუ ვგავავთ, რომ შესულია.
+SQL Database
 
-და გადავამისამართებთ მის პროფილზე.
+Session-based Authentication
 
- UserProfileView - პროფილის ნახვა
-ეს გვერდი აჩვენებს შესული მომხმარებლის პროფილს.
+User Management
 
-თუ ვიღაც ცდილობს სხვა მომხმარებლის პროფილის ნახვას, ავტომატურად ხდება გადამისამართება საკუთარ პროფილზე.
+The application uses session-based authentication to identify logged-in users. When a user registers, their ID is stored in the session (request.session['user_id']), allowing the system to identify them during subsequent requests.
 
-ინფორმაცია მოდის ბაზიდან და ფორმატირდება სერიალიზატორის საშუალებით (JSON-ის მსგავსი სტრუქტურა).
+The user management system includes the following features:
 
- UpdateUserView - მონაცემების შეცვლა
-მომხმარებელი ხედავს ფორმას, სადაც შეუძლია შეცვალოს საკუთარი მონაცემები.
+User Registration (RegisterUserView) – Allows new users to create an account. After successful registration, their information is saved in the database, their account is assigned non-administrator privileges, and their ID is stored in the session.
 
-სერვისი ამოწმებს, ნამდვილად ის ცდილობს თუ არა საკუთარ პროფილში შესვლას.
+User Profile (UserProfileView) – Displays the profile of the currently logged-in user. Users are redirected to their own profiles if they attempt to access another user's profile.
 
-წარმატებული ცვლილების შემდეგ პროფილზე ბრუნდება.
+Profile Update (UpdateUserView) – Allows users to update their personal information. The system verifies that users can only modify their own profiles.
 
- DeleteUserView - პროფილის წაშლა
-სანამ მომხმარებელი წაშლის საკუთარ ანგარიშს, პირველად უჩვენებს დადასტურების გვერდს.
+Account Deletion (DeleteUserView) – Requires confirmation before deleting an account. After deletion, the user's session is cleared, and they are redirected to the registration page.
 
-შემდეგ, თუ დადასტურდა, წაშლის მის მონაცემებს და გაასუფთავებს სესიას (წაშლის ID-ს), რაც ნიშნავს, რომ "გადავიდა სისტემიდან".
+Product Management
 
-ბოლოს გადამისამართება ხდება რეგისტრაციის გვერდზე.
+The application uses Django APIView-based views to handle product-related operations, following the CRUD (Create, Read, Update, Delete) approach.
 
- სესიის მეშვეობით ავტორიზაცია
-ყველა ეს ოპერაცია ხდება სესიის ID-ის მიხედვით — ანუ თუ მომხმარებელი რეგისტრირდება, მის ID-ს ვინახავთ და შემდგომი ნაბიჯები ამ მონაცემით კონტროლდება.
+Add Product (AddProductView) – Allows administrators to add new products to the database.
 
+Product List (ProductListView) – Retrieves and displays all available products.
 
+Product Details (ProductDetailView) – Displays detailed information about a selected product using its unique ID.
 
-პროდუქტების მართვის ლოგიკა
-ამ ნაწილში გამოყენებულია Django-ის APIView-ები, რომლებიც საშუალებას გაძლევს მარტივად მართო პროდუქტის მონაცემები: შექმნა, ნახო, განაახლო ან წაშალო პროდუქტი. თითოეულ მოქმედებას თავისი ლოგიკა აქვს და აქვე აგიხსნი, როგორ მუშაობს.
+Update Product (UpdateProductView) – Allows administrators to modify existing product information.
 
- AddProductView – პროდუქტის დამატება
-GET მოთხოვნა – თუ შესული ხარ როგორც ადმინისტრატორი (superuser), ნახავ პროდუქტის დამატების ფორმას.
+Delete Product (DeleteProductView) – Requires confirmation before permanently deleting a product.
 
-POST მოთხოვნა – როცა ფორმას ავსებ და აგზავნი, პროდუქტი ინახება ბაზაში და ავტომატურად გადახვალ ახალი პროდუქტის დეტალების გვერდზე.
+Access Control
 
- მხოლოდ ადმინისტრატორებს აქვთ უფლება დაამატონ ახალი პროდუქტები. თუ სხვა მომხმარებელი სცდის ამ გვერდზე შესვლას, მიიღებს წვდომის აკრძალვის შეტყობინებას.
+Product creation, updating, and deletion are restricted to administrators with superuser privileges.
 
- ProductListView – პროდუქტის სია
-GET მოთხოვნა – იღებს ყველა პროდუქტს და აჩვენებს პროდუქტის ჩამონათვალის გვერდზე.
+Regular users can browse products but cannot perform administrative operations. The application checks user permissions before granting access to protected views.
 
-ასევე, გადაეცემა ინფორმაცია მომხმარებელზეც, რაც საჭიროა შაბლონში გამოსატანად.
+Key Features
 
- ProductDetailView – დეტალური ინფორმაცია
-GET მოთხოვნა – კონკრეტული პროდუქტის დეტალების ნახვა.
+User registration and profile management
 
-პროდუქტის უნიკალური ID (pk) გამოიძახება URL-იდან და მისი დეტალები იტვირთება გვერდზე.
+Session-based user authentication
 
- UpdateProductView – პროდუქტის განახლება
-GET მოთხოვნა – აჩვენებს ფორმას, რომელშიც შეგიძლია შეცვალო პროდუქტის არსებული მონაცემები.
+Secure profile ownership checks
 
-POST მოთხოვნა – ამოწმებს ფორმას, თუ სწორადაა შევსებული, შეინახავს განახლებულ მონაცემებს და გადაგიყვანს პროდუქტის დეტალების გვერდზე.
+Product catalog management
 
- მხოლოდ ადმინისტრატორს შეუძლია განაახლოს პროდუქტები.
+CRUD operations for products
 
- DeleteProductView – პროდუქტის წაშლა
-GET მოთხოვნა – აჩვენებს წაშლის დადასტურების გვერდს.
+Administrator-only product management
 
-POST მოთხოვნა – თუ ადასტურებ, პროდუქტი სრულად იშლება ბაზიდან და ბრუნდები პროდუქტების სიაზე.
-
-პროდუქტის წაშლაც მხოლოდ ადმინისტრატორს შეუძლია.
-
- წვდომის კონტროლი
-ყველა ოპერაცია, რომელიც დაკავშირებულია პროდუქტის დამატება/განახლება/წაშლასთან, დაცულია.
- მხოლოდ superuser-ად შესულ მომხმარებლებს აქვთ წვდომა ამ მოქმედებებზე.
-თუ ჩვეულებრივი მომხმარებელი ცდილობს ამ გვერდებზე გადასვლას, სისტემაში მიიღებს შეტყობინებას, რომ არ აქვს ამის უფლება
+Database integration
